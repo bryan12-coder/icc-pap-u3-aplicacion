@@ -11,6 +11,8 @@ public class Pista {
     private String ganador;
     private boolean iniciada;
 
+    private int secuencia;
+
     public int meta(){
         return meta;
     }
@@ -67,5 +69,24 @@ public class Pista {
         //.map-- > voy a mapear
         //Funcion lambda es un return 
         //To list-->crea una lista 
+    }
+    public synchronized void clonar(String nombre){
+        if(!iniciada || ganador !=null){
+            return ;
+        }
+        for (Corredor c : corredores) {
+            if(c.nombre.equals(nombre)){
+                //CLONADO LA INSTANCIA DE UN CORREDOR DE LA INFO QUE ESTA DENTRO DEL HILO
+                Corredor clone=c.copiar(nombre + " - " + (++secuencia));
+                corredores.add(clone);
+
+                //Nuevo hilo con la info del corrador clonado
+                new HiloCorredor(this, clone).start();
+
+                return ;//Porque ya encontre y porque estaria modificando el iterable.
+            }
+            
+        }
+
     }
 }
