@@ -30,6 +30,7 @@ public class Corredor {
          return new Corredor(name, this.x, this.color);
 
     }
+   
 }
        
     

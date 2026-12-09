@@ -1,6 +1,7 @@
 import java.util.List;
 import java.awt.Color;
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class Pista {
     
@@ -10,6 +11,8 @@ public class Pista {
     private final List<Corredor> corredores;
     private String ganador;
     private boolean iniciada;
+    private HashSet<HiloCorredor> procesos;
+    private boolean cambiarColor;
 
     private int secuencia;
 
@@ -21,6 +24,7 @@ public class Pista {
     public Pista(int meta){
         this.meta=meta;
         corredores= new ArrayList<>();
+        procesos= new HashSet<>();
     }
 
     public synchronized void agregar(Corredor c){
@@ -35,8 +39,16 @@ public class Pista {
             return ;
         }
         iniciada=true;
-        for(Corredor c: corredores)
-            new HiloCorredor(this, c).start();
+        for(Corredor c: corredores){
+            HiloCorredor hilo = new HiloCorredor(this, c);
+            procesos.add(hilo);
+            hilo.start();
+        }
+            
+           
+        
+
+        
         
 
     }
@@ -81,12 +93,37 @@ public class Pista {
                 corredores.add(clone);
 
                 //Nuevo hilo con la info del corrador clonado
-                new HiloCorredor(this, clone).start();
+                
+                 HiloCorredor hilo = new HiloCorredor(this, clone);
+                    procesos.add(hilo);
+                     hilo.start();
 
                 return ;//Porque ya encontre y porque estaria modificando el iterable.
             }
             
         }
 
+    }
+
+
+    public void reiniciar() {
+       ganador=null;
+       iniciada=false;
+       secuencia=0;
+       corredores.clear();
+       for (HiloCorredor proceso : procesos) {
+        proceso.interrupt();
+        
+       }
+       procesos.clear();
+       
+
+      corredores.add(new Corredor("A", 0, cambiarColor ? Color.BLUE: Color.RED));
+       corredores.add(new Corredor("B", 0, cambiarColor ? Color.YELLOW : Color.GREEN));
+
+    cambiarColor = !cambiarColor;
+
+
+       iniciar();
     }
 }
