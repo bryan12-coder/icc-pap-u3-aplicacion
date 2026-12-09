@@ -2,6 +2,11 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionListener;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -18,6 +23,7 @@ public class Ventana extends JFrame {
     private final JLabel estado;
     private static final int IZQ=65;
     private static final int ALTO=55;
+    private Point mouse;
 
 
     public Ventana(Pista pista){
@@ -36,6 +42,19 @@ public class Ventana extends JFrame {
 
         lienzo.setBackground(Color.WHITE);
         lienzo.setPreferredSize(new Dimension(IZQ + pista.meta()+ 65, 300));
+        lienzo.addMouseMotionListener(new  MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e){
+                mouse= e.getPoint();
+            }
+        } );
+        lienzo.addMouseListener(new MouseAdapter() {
+            @Override
+            public  void mouseExited(MouseEvent e){
+                mouse=null;
+                pista.acelerar(null);
+            }
+        });
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
 
         JPanel controles= new JPanel();
@@ -55,6 +74,7 @@ public class Ventana extends JFrame {
         Timer refresco=new Timer(30,null);
         refresco.addActionListener(e ->{
             Pista.Vista vista=pista.vista();
+            actualizarMouse(vista);
             int altura= Math.max(300, 45+ vista.corredores().size() * ALTO);
 
             if(lienzo.getPreferredSize().height != altura){
@@ -109,6 +129,20 @@ public class Ventana extends JFrame {
                     y += ALTO;
                     
                 }
+    }
+    private void actualizarMouse(Pista.Vista vista){
+        String seleccionado=null;
+        int y=35;
+        for (Pista.Estado c : vista.corredores()) {
+            Rectangle cuadrado=new Rectangle(IZQ +c.x(),y,Pista.LADO,Pista.LADO);
+            if(mouse != null && cuadrado.contains(mouse)){
+                seleccionado=c.nombre();
+            }
+            y +=ALTO;
+          
+            
+        }
+        pista.acelerar(seleccionado);
     }
 
 
