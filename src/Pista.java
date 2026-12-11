@@ -14,6 +14,7 @@ public class Pista {
     private HashSet<HiloCorredor> procesos;
     private boolean cambiarColor;
     private boolean cambioFigura;
+    private boolean ocultar;
 
     private int secuencia;
 
@@ -143,5 +144,15 @@ public class Pista {
     }
     public boolean forma(){
         return cambioFigura;
+    }
+    public void ocultarNombre(){
+        if(ocultar==false){
+            ocultar=true;
+        }else{
+            ocultar=false;
+        }
+    }
+    public boolean ocultar(){
+        return ocultar;
     }
 }

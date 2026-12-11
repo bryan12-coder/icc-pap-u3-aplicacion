@@ -6,7 +6,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseMotionListener;
+
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -21,154 +21,158 @@ public class Ventana extends JFrame {
     private final JPanel lienzo;
 
     private final JLabel estado;
-    private static final int IZQ=65;
-    private static final int ALTO=55;
+    private static final int IZQ = 65;
+    private static final int ALTO = 55;
     private Point mouse;
 
-
-    public Ventana(Pista pista){
+    public Ventana(Pista pista) {
         super("Carrera de Hilos");
-        this.pista=pista;
-        estado= new JLabel();
-        lienzo= new JPanel(){
+        this.pista = pista;
+        estado = new JLabel();
+        lienzo = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                dibujar(g,pista.vista());
+                dibujar(g, pista.vista());
             }
 
-            
         };
 
         lienzo.setBackground(Color.WHITE);
-        lienzo.setPreferredSize(new Dimension(IZQ + pista.meta()+ 65, 300));
-        lienzo.addMouseMotionListener(new  MouseAdapter() {
+        lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65, 300));
+        lienzo.addMouseMotionListener(new MouseAdapter() {
             @Override
-            public void mouseMoved(MouseEvent e){
-                mouse= e.getPoint();
+            public void mouseMoved(MouseEvent e) {
+                mouse = e.getPoint();
             }
-        } );
+        });
         lienzo.addMouseListener(new MouseAdapter() {
             @Override
-            public  void mouseExited(MouseEvent e){
-                mouse=null;
+            public void mouseExited(MouseEvent e) {
+                mouse = null;
                 pista.acelerar(null);
             }
         });
         add(new JScrollPane(lienzo), BorderLayout.CENTER);
 
-        JPanel controles= new JPanel();
-        for(String name: new String[]{"A", "B"}){
-            JButton btnClonar= new JButton("Clonar " + name);
-            btnClonar.addActionListener(e-> {
+        JPanel controles = new JPanel();
+        for (String name : new String[] { "A", "B" }) {
+            JButton btnClonar = new JButton("Clonar " + name);
+            btnClonar.addActionListener(e -> {
                 pista.clonar(name);
             });
             controles.add(btnClonar);
         }
-        
-        
+
         controles.add(estado);
         // Frame -> controles
-        add(controles,BorderLayout.SOUTH);
+        add(controles, BorderLayout.SOUTH);
 
-        Timer refresco=new Timer(30,null);
-        refresco.addActionListener(e ->{
-            Pista.Vista vista=pista.vista();
+        Timer refresco = new Timer(30, null);
+        refresco.addActionListener(e -> {
+            Pista.Vista vista = pista.vista();
             actualizarMouse(vista);
-            int altura= Math.max(300, 45+ vista.corredores().size() * ALTO);
+            int altura = Math.max(300, 45 + vista.corredores().size() * ALTO);
 
-            if(lienzo.getPreferredSize().height != altura){
-                lienzo.setPreferredSize(new Dimension(IZQ+pista.meta()+65,altura));
+            if (lienzo.getPreferredSize().height != altura) {
+                lienzo.setPreferredSize(new Dimension(IZQ + pista.meta() + 65, altura));
                 lienzo.revalidate();
             }
             lienzo.repaint();
 
-            if(vista.ganador() !=null){
+            if (vista.ganador() != null) {
                 estado.setText("Ganador : " + vista.ganador());
                 refresco.stop();
             }
 
-
         });
         refresco.start();
         JButton btnReiniciar = new JButton("Reiniciar");
-        btnReiniciar.addActionListener(e->{
+        btnReiniciar.addActionListener(e -> {
             pista.reiniciar();
             estado.setText("En Carrera");
             refresco.restart();
             lienzo.repaint();
-            
+
         });
         controles.add(btnReiniciar);
-        JButton btnCambiar= new JButton("Cambiar Forma");
-        btnCambiar.addActionListener(e->{
+        JButton btnCambiar = new JButton("Cambiar Forma");
+        btnCambiar.addActionListener(e -> {
             pista.cambioFigura();
             lienzo.repaint();
         });
         controles.add(btnCambiar);
+        JButton btnOcultar = new JButton("Ocultar nombre");
+        btnOcultar.addActionListener(e -> {
+            pista.ocultarNombre();
+            lienzo.repaint();
+        });
+        controles.add(btnOcultar);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
-        
 
     }
+
     private void dibujar(Graphics g, Pista.Vista vista) {
-                int metaX= IZQ + pista.meta();
+        int metaX = IZQ + pista.meta();
 
-                g.setColor(Color.BLACK);
-                g.drawString("META", metaX-15, 18);
-                g.setColor(Color.LIGHT_GRAY);
-                g.drawLine(metaX, 25, metaX, lienzo.getHeight());
+        g.setColor(Color.BLACK);
+        g.drawString("META", metaX - 15, 18);
+        g.setColor(Color.LIGHT_GRAY);
+        g.drawLine(metaX, 25, metaX, lienzo.getHeight());
 
-                int y= 35;
-                for (Pista.Estado c : vista.corredores()) {
-                    if(pista.forma()){
-                        g.setColor(Color.DARK_GRAY);
-                        g.drawString(c.nombre(), 8, y + 19);
-
-                        g.setColor(Color.DARK_GRAY);
-                        g.drawLine(IZQ, y+35,metaX,y+35);
-
-                        g.setColor(c.color());
-                        g.fillOval(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
-                         g.setColor(Color.BLACK);
-                        g.fillOval(IZQ + c.x()+9, y+9, 10, 10);
-                        g.fillOval(IZQ + c.x()+10, y+2, 7, 5);
-                        g.fillOval(IZQ + c.x()+10, y+22, 7, 5);
-                        g.fillOval(IZQ + c.x()+1, y+10, 7, 5);
-                        g.fillOval(IZQ + c.x()+ 20, y+10, 7, 5);
-
-                    }else{
-                        g.setColor(Color.DARK_GRAY);
-                        g.drawString(c.nombre(), 8, y + 19);
-                        g.setColor(Color.DARK_GRAY);
-                        g.drawLine(IZQ, y+35,metaX,y+35);
-
-                        g.setColor(c.color());
-                        g.fillRect(IZQ +c.x(), y, Pista.LADO, Pista.LADO);
-                    }
-
-                    y += ALTO;
-                    
-                }
-    }
-    private void actualizarMouse(Pista.Vista vista){
-        String seleccionado=null;
-        int y=35;
+        int y = 35;
         for (Pista.Estado c : vista.corredores()) {
-            Rectangle cuadrado=new Rectangle(IZQ +c.x(),y,Pista.LADO,Pista.LADO);
-            if(mouse != null && cuadrado.contains(mouse)){
-                seleccionado=c.nombre();
-            }
-            y +=ALTO;
-          
+            g.setColor(Color.DARK_GRAY);
             
+             if (!pista.ocultar()) {
+                    g.drawString(c.nombre(), 8, y + 19);
+            }
+            g.drawLine(IZQ, y + 35, metaX, y + 35);
+
+            g.setColor(c.color());
+            
+            if (pista.forma()) {
+
+                g.setColor(c.color());
+                g.fillOval(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+                g.setColor(Color.BLACK);
+                g.fillOval(IZQ + c.x() + 9, y + 9, 10, 10);
+                g.fillOval(IZQ + c.x() + 10, y + 2, 7, 5);
+                g.fillOval(IZQ + c.x() + 10, y + 22, 7, 5);
+                g.fillOval(IZQ + c.x() + 1, y + 10, 7, 5);
+                g.fillOval(IZQ + c.x() + 20, y + 10, 7, 5);
+
+            } else {
+
+                g.setColor(Color.DARK_GRAY);
+                g.drawLine(IZQ, y + 35, metaX, y + 35);
+
+                 g.setColor(c.color());
+                if (!pista.ocultar()) {
+                    g.drawString(c.nombre(), 8, y + 19);
+                }
+                g.fillRect(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+            }
+
+            y += ALTO;
+        }
+    }
+
+    private void actualizarMouse(Pista.Vista vista) {
+        String seleccionado = null;
+        int y = 35;
+        for (Pista.Estado c : vista.corredores()) {
+            Rectangle cuadrado = new Rectangle(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+            if (mouse != null && cuadrado.contains(mouse)) {
+                seleccionado = c.nombre();
+            }
+            y += ALTO;
+
         }
         pista.acelerar(seleccionado);
     }
 
-
-
-    
 }
