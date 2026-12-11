@@ -124,7 +124,13 @@ public class Ventana extends JFrame {
                     g.drawLine(IZQ, y+35,metaX,y+35);
 
                     g.setColor(c.color());
-                    g.fillRect(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+                    g.fillOval(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+                    g.setColor(Color.BLACK);
+                    g.fillOval(IZQ + c.x()+9, y+9, 10, 10);
+                    g.fillOval(IZQ + c.x()+10, y+2, 7, 5);
+                    g.fillOval(IZQ + c.x()+10, y+22, 7, 5);
+                    g.fillOval(IZQ + c.x()+1, y+10, 7, 5);
+                    g.fillOval(IZQ + c.x()+ 20, y+10, 7, 5);
 
                     y += ALTO;
                     
