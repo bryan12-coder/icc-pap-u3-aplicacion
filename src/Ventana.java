@@ -100,6 +100,12 @@ public class Ventana extends JFrame {
             
         });
         controles.add(btnReiniciar);
+        JButton btnCambiar= new JButton("Cambiar Forma");
+        btnCambiar.addActionListener(e->{
+            pista.cambioFigura();
+            lienzo.repaint();
+        });
+        controles.add(btnCambiar);
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
@@ -117,20 +123,31 @@ public class Ventana extends JFrame {
 
                 int y= 35;
                 for (Pista.Estado c : vista.corredores()) {
-                    g.setColor(Color.DARK_GRAY);
-                    g.drawString(c.nombre(), 8, y + 19);
+                    if(pista.forma()){
+                        g.setColor(Color.DARK_GRAY);
+                        g.drawString(c.nombre(), 8, y + 19);
 
-                    g.setColor(Color.DARK_GRAY);
-                    g.drawLine(IZQ, y+35,metaX,y+35);
+                        g.setColor(Color.DARK_GRAY);
+                        g.drawLine(IZQ, y+35,metaX,y+35);
 
-                    g.setColor(c.color());
-                    g.fillOval(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
-                    g.setColor(Color.BLACK);
-                    g.fillOval(IZQ + c.x()+9, y+9, 10, 10);
-                    g.fillOval(IZQ + c.x()+10, y+2, 7, 5);
-                    g.fillOval(IZQ + c.x()+10, y+22, 7, 5);
-                    g.fillOval(IZQ + c.x()+1, y+10, 7, 5);
-                    g.fillOval(IZQ + c.x()+ 20, y+10, 7, 5);
+                        g.setColor(c.color());
+                        g.fillOval(IZQ + c.x(), y, Pista.LADO, Pista.LADO);
+                         g.setColor(Color.BLACK);
+                        g.fillOval(IZQ + c.x()+9, y+9, 10, 10);
+                        g.fillOval(IZQ + c.x()+10, y+2, 7, 5);
+                        g.fillOval(IZQ + c.x()+10, y+22, 7, 5);
+                        g.fillOval(IZQ + c.x()+1, y+10, 7, 5);
+                        g.fillOval(IZQ + c.x()+ 20, y+10, 7, 5);
+
+                    }else{
+                        g.setColor(Color.DARK_GRAY);
+                        g.drawString(c.nombre(), 8, y + 19);
+                        g.setColor(Color.DARK_GRAY);
+                        g.drawLine(IZQ, y+35,metaX,y+35);
+
+                        g.setColor(c.color());
+                        g.fillRect(IZQ +c.x(), y, Pista.LADO, Pista.LADO);
+                    }
 
                     y += ALTO;
                     

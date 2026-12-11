@@ -13,6 +13,7 @@ public class Pista {
     private boolean iniciada;
     private HashSet<HiloCorredor> procesos;
     private boolean cambiarColor;
+    private boolean cambioFigura;
 
     private int secuencia;
 
@@ -25,6 +26,7 @@ public class Pista {
         this.meta=meta;
         corredores= new ArrayList<>();
         procesos= new HashSet<>();
+        this.cambioFigura=true;
     }
 
     public synchronized void agregar(Corredor c){
@@ -131,5 +133,15 @@ public class Pista {
             c.acelerar(ganador==null && c.nombre.equals(nombbre));
             
         }
+    }
+    public void cambioFigura(){
+        if(cambioFigura == true){
+            cambioFigura=false;
+        }else{
+            cambioFigura=true;
+        }
+    }
+    public boolean forma(){
+        return cambioFigura;
     }
 }
